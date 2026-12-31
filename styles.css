@@ -38,12 +38,17 @@ html,
 body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background-color: var(--bg-deep);
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   user-select: none;
 }
 
@@ -123,7 +128,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 28px;
+  padding:
+    calc(20px + env(safe-area-inset-top, 0px))
+    calc(28px + env(safe-area-inset-right, 0px))
+    20px
+    calc(28px + env(safe-area-inset-left, 0px));
   pointer-events: none;
 }
 
@@ -217,6 +226,7 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
+  height: 100dvh;
 }
 
 .scene {
@@ -224,6 +234,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -2017,7 +2028,7 @@ body {
 }
 
 /* ==========================================================================
-   RESPONSIVE ADAPTATION
+   RESPONSIVE & MOBILE-FIRST ADAPTATION (PHONES, NOTCHES & STORY WEBVIEWS)
    ========================================================================== */
 @media (max-width: 1120px) {
   .wish-cinematic-stage {
@@ -2045,23 +2056,47 @@ body {
 }
 
 @media (max-width: 920px) {
-  .wish-cinematic-stage {
+  .intro-content,
+  .wish-cinematic-stage,
+  .finale-layout {
+    z-index: 36;
+  }
+
+  .intro-content {
     width: 92vw;
-    padding: 14px 12px 150px;
+    padding:
+      calc(64px + env(safe-area-inset-top, 0px))
+      14px
+      calc(140px + env(safe-area-inset-bottom, 0px));
+    gap: 14px;
+  }
+
+  .wish-cinematic-stage {
+    width: 94vw;
+    padding:
+      calc(60px + env(safe-area-inset-top, 0px))
+      38px
+      calc(150px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cinema-timeline {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: min(400px, 84vw);
+    gap: 5px;
   }
 
   .year-wing {
     top: auto;
-    bottom: 24px;
+    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   }
 
   .year-wing--left {
-    left: 12px;
+    left: max(10px, env(safe-area-inset-left, 0px));
     transform-origin: bottom left;
   }
 
   .year-wing--right {
-    right: 12px;
+    right: max(10px, env(safe-area-inset-right, 0px));
     transform-origin: bottom right;
   }
 
@@ -2084,150 +2119,527 @@ body {
   }
 
   .year-wing.is-visible.is-finale {
-    transform: translate3d(0, 0, 0) scale(0.72);
-    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(0.76);
+    opacity: 0.72;
   }
 
   .wish-icon-wrap {
-    width: 100px;
-    height: 100px;
+    width: 96px;
+    height: 96px;
+  }
+
+  .sound-ring {
+    inset: 16px;
+  }
+
+  .sound-ring--2 {
+    inset: 10px;
+  }
+
+  .sound-ring--echo {
+    inset: 16px;
   }
 
   .sound-eq-ring span {
-    height: 48px;
-    margin-top: -48px;
+    height: 46px;
+    margin-top: -46px;
   }
 
   .wish-icon-orb {
-    width: 64px;
-    height: 64px;
+    width: 62px;
+    height: 62px;
   }
 
   .wish-icon-orb svg {
-    width: 34px;
-    height: 34px;
+    width: 33px;
+    height: 33px;
   }
 
   .scene-vignette--finale {
     background:
-      radial-gradient(ellipse at 50% 45%, rgba(5, 8, 22, 0.66) 0%, rgba(5, 8, 22, 0.56) 65%, rgba(5, 8, 22, 0.78) 100%);
+      radial-gradient(ellipse at 50% 45%, rgba(5, 8, 22, 0.68) 0%, rgba(5, 8, 22, 0.56) 65%, rgba(5, 8, 22, 0.8) 100%);
   }
 
   .finale-layout {
-    width: 92vw;
+    width: 94vw;
     align-items: center;
     justify-content: center;
-    padding: 58px 8px 135px;
+    padding:
+      calc(58px + env(safe-area-inset-top, 0px))
+      12px
+      calc(140px + env(safe-area-inset-bottom, 0px));
   }
 
   .finale-card {
-    max-height: 76vh;
+    max-height: calc(100dvh - 205px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
-    padding: 8px;
-    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 4px;
+    gap: 11px;
+  }
+
+  .finale-card::-webkit-scrollbar {
+    display: none;
   }
 }
 
 @media (max-width: 680px) {
+  .top-hud {
+    padding:
+      calc(12px + env(safe-area-inset-top, 0px))
+      calc(14px + env(safe-area-inset-right, 0px))
+      10px
+      calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  .brand-mark {
+    padding: 7px 12px;
+    gap: 7px;
+  }
+
+  .brand-text {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+  }
+
+  .hud-btn {
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+
+  .fw-show-banner {
+    top: calc(62px + env(safe-area-inset-top, 0px));
+    width: 92vw;
+    text-align: center;
+  }
+
+  .fw-show-title {
+    font-size: clamp(0.88rem, 3.8vw, 1.15rem);
+    letter-spacing: 0.12em;
+  }
+
+  /* Frame the holding-hands couple neatly on tall portrait phone screens */
+  .ken-burns-finale {
+    object-position: 66% 58%;
+  }
+
   .side-nav-arrow {
-    width: 34px;
-    height: 58px;
+    width: 32px;
+    height: 52px;
+  }
+
+  .side-nav-arrow.is-available {
+    opacity: 0.46;
   }
 
   .side-nav-arrow--left {
-    left: 6px;
+    left: max(4px, env(safe-area-inset-left, 0px));
   }
 
   .side-nav-arrow--right {
-    right: 6px;
+    right: max(4px, env(safe-area-inset-right, 0px));
   }
 
   .side-nav-arrow svg {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
   }
 
+  /* Compact non-colliding corner 20 | 27 emblems above bottom progress bar */
   .year-wing {
-    bottom: 24px;
-    gap: 4px;
+    bottom: calc(38px + env(safe-area-inset-bottom, 0px));
+    gap: 2px;
   }
 
   .year-wing--left {
-    left: 6px;
+    left: max(6px, env(safe-area-inset-left, 0px));
   }
 
   .year-wing--right {
-    right: 6px;
+    right: max(6px, env(safe-area-inset-right, 0px));
+  }
+
+  .year-wing.is-visible,
+  .year-wing.is-visible.is-intro {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .year-wing.is-visible.is-finale {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.72;
+  }
+
+  .year-halo-orb {
+    width: 120px;
+    height: 120px;
   }
 
   .year-digits {
-    font-size: clamp(3.4rem, 12vw, 4.6rem);
+    font-size: clamp(2.65rem, 10.8vw, 3.5rem);
+    padding: 0.04em 0.06em 0.14em;
   }
 
-  .year-ornament--bow { width: 34px; top: -8px; left: -2px; }
-  .year-ornament--gift { width: 30px; bottom: 2px; right: -4px; }
-  .year-ornament--blossom { width: 42px; top: -8px; right: -6px; }
-  .year-ornament--charm { width: 28px; bottom: 2px; left: -4px; }
+  .year-ornament--bow { width: 28px; top: -6px; left: -2px; }
+  .year-ornament--gift { width: 24px; bottom: 2px; right: -3px; }
+  .year-ornament--blossom { width: 34px; top: -6px; right: -5px; }
+  .year-ornament--charm { width: 23px; bottom: 2px; left: -3px; }
+
+  .year-star--a { font-size: 0.78rem; top: 2px; right: 4px; }
+  .year-star--b { font-size: 0.68rem; bottom: 8px; left: 4px; }
+  .year-star--c { display: none; }
 
   .year-numeral-wrap {
-    padding: 4px 10px;
+    padding: 2px 8px;
   }
 
   .side-banner {
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .ribbon-tail {
-    width: 14px;
-    height: 24px;
-    transform: translateY(3px);
+    width: 10px;
+    height: 19px;
+    transform: translateY(2px);
+  }
+
+  .ribbon-tail--left {
+    margin-right: -5px;
+  }
+
+  .ribbon-tail--right {
+    margin-left: -5px;
   }
 
   .banner-cloth {
-    min-width: 112px;
-    max-width: 165px;
-    padding: 6px 10px;
-    border-radius: 7px;
+    min-width: 0;
+    max-width: calc(44vw - 16px);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border-width: 1.4px;
+  }
+
+  .banner-corner {
+    display: none;
   }
 
   .banner-text {
-    font-size: 0.62rem;
-    letter-spacing: 0.02em;
+    display: block;
+    font-size: clamp(0.52rem, 2.25vw, 0.64rem);
+    letter-spacing: 0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Wishes & Finale typography tuned for crisp portrait reading */
+  .wish-content {
+    gap: 11px;
+  }
+
+  .wish-icon-wrap {
+    width: 84px;
+    height: 84px;
+  }
+
+  .sound-ring {
+    inset: 14px;
+  }
+
+  .sound-ring--2 {
+    inset: 8px;
+  }
+
+  .sound-ring--echo {
+    inset: 14px;
+  }
+
+  .sound-eq-ring span {
+    height: 40px;
+    margin-top: -40px;
+  }
+
+  .sound-eq-ring span::after {
+    height: 9px;
+    width: 2.4px;
+  }
+
+  .wish-icon-orb {
+    width: 54px;
+    height: 54px;
+  }
+
+  .wish-icon-orb svg {
+    width: 29px;
+    height: 29px;
+  }
+
+  .wish-badge {
+    font-size: 0.7rem;
+    padding: 5px 14px;
+    letter-spacing: 0.11em;
+  }
+
+  .wish-title {
+    font-size: clamp(1.48rem, 6.2vw, 1.95rem);
+    line-height: 1.22;
+  }
+
+  .wish-body {
+    font-size: clamp(0.88rem, 3.6vw, 0.98rem);
+    line-height: 1.65;
+  }
+
+  .wish-quote {
+    font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+    line-height: 1.5;
+    padding: 8px 12px;
+    margin-top: 2px;
+  }
+
+  .finale-emblem {
+    width: 82px;
+    height: 82px;
+  }
+
+  .finale-heart-svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .finale-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+  }
+
+  .finale-title {
+    font-size: clamp(1.5rem, 6.3vw, 2.05rem);
+    line-height: 1.22;
+  }
+
+  .finale-prose {
+    font-size: clamp(0.87rem, 3.55vw, 0.96rem);
+    line-height: 1.64;
+    gap: 10px;
+  }
+
+  .finale-signature {
+    font-size: 0.82rem;
+    padding: 8px 15px;
+    margin-top: 2px;
+  }
+
+  .finale-watch-btn {
+    margin-top: 4px;
+    min-height: 46px;
+    padding: 12px 26px;
+    font-size: 0.92rem;
+  }
+
+  .midnight-content {
+    padding: 60px 18px 130px;
+  }
+
+  .midnight-kicker {
+    font-size: 0.74rem;
+    letter-spacing: 0.2em;
+  }
+
+  .midnight-year {
+    font-size: clamp(3.9rem, 18vw, 5.4rem);
+  }
+
+  .midnight-title {
+    font-size: clamp(1.5rem, 6.2vw, 2rem);
+  }
+
+  .midnight-desc {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .curtain-kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.24em;
+  }
+
+  .curtain-heading {
+    font-size: clamp(1.22rem, 5.2vw, 1.65rem);
+    padding: 0 14px;
   }
 }
 
 @media (max-width: 560px) {
-  .top-hud {
-    padding: 14px 16px;
-  }
-
   .hud-btn-label {
     display: none;
   }
 
+  .intro-content {
+    padding:
+      calc(56px + env(safe-area-inset-top, 0px))
+      12px
+      calc(126px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+  }
+
+  .eyebrow-pill {
+    font-size: 0.75rem;
+    padding: 6px 14px;
+    gap: 8px;
+  }
+
+  .intro-title {
+    font-size: clamp(1.75rem, 7.4vw, 2.3rem);
+  }
+
+  .intro-subtitle {
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .countdown-grid {
+    width: 100%;
+    max-width: 340px;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
   .time-card {
-    min-width: 82px;
-    padding: 14px 10px;
+    flex: 1;
+    min-width: 0;
+    max-width: 96px;
+    padding: 12px 6px;
     border-radius: 16px;
+  }
+
+  .time-digits {
+    font-size: clamp(2rem, 8.8vw, 2.6rem);
+  }
+
+  .time-label {
+    margin-top: 6px;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+  }
+
+  .time-colon {
+    font-size: 1.65rem;
+    padding-bottom: 16px;
+  }
+
+  .target-date-line {
+    font-size: 0.78rem;
   }
 
   .intro-actions {
     flex-direction: column;
     width: 100%;
+    margin-top: 4px;
   }
 
   .intro-actions .btn-primary,
   .intro-actions .btn-secondary {
     width: 100%;
-    max-width: 300px;
+    max-width: 260px;
+    min-height: 48px;
+    padding: 13px 24px;
   }
 
   .cinema-timeline {
-    bottom: 8px;
-    width: 90vw;
+    width: 86vw;
   }
 
-  .wish-quote {
-    padding: 10px 14px;
+  .cinema-caption {
+    font-size: 0.66rem;
+    letter-spacing: 0.11em;
+  }
+}
+
+/* Extra-short mobile screens & in-app Story WebViews (Zalo / Instagram / Messenger) */
+@media (max-width: 680px) and (max-height: 700px) {
+  .intro-content {
+    gap: 9px;
+    padding-top: calc(50px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .intro-title {
+    font-size: clamp(1.52rem, 6.4vw, 1.9rem);
+  }
+
+  .intro-subtitle {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .time-card {
+    padding: 10px 6px;
+  }
+
+  .wish-cinematic-stage,
+  .finale-layout {
+    padding-top: calc(50px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .wish-icon-wrap,
+  .finale-emblem {
+    width: 68px;
+    height: 68px;
+  }
+
+  .wish-content {
+    gap: 8px;
+  }
+
+  .wish-body,
+  .finale-prose {
+    font-size: 0.83rem;
+    line-height: 1.54;
+  }
+
+  .year-digits {
+    font-size: 2.3rem;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 500px) and (orientation: landscape) {
+  .year-wing {
+    top: 54%;
+    bottom: auto;
+  }
+
+  .year-wing.is-visible,
+  .year-wing.is-visible.is-intro,
+  .year-wing.is-visible.is-finale {
+    transform: translate3d(0, -50%, 0) scale(0.68);
+  }
+
+  .intro-content,
+  .wish-cinematic-stage,
+  .finale-layout {
+    width: min(560px, 66vw);
+    padding: 46px 14px 36px;
+    gap: 8px;
+  }
+
+  .intro-title,
+  .wish-title,
+  .finale-title {
+    font-size: 1.45rem;
+  }
+
+  .wish-icon-wrap,
+  .finale-emblem {
+    display: none;
+  }
+
+  .time-card {
+    padding: 8px 10px;
+    min-width: 70px;
+  }
+
+  .time-digits {
+    font-size: 1.75rem;
   }
 }

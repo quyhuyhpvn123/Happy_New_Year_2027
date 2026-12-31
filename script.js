@@ -660,6 +660,10 @@
     resize() {
       this.width = window.innerWidth;
       this.height = window.innerHeight;
+      this.isCompact = this.width < 680;
+      const minDim = Math.min(this.width, this.height);
+      this.burstScale = minDim < 680 ? Math.max(0.62, minDim / 680) : 1;
+      this.maxParticles = this.isCompact ? 1280 : MAX_PARTICLES;
       this.canvas.width = Math.floor(this.width * this.dpr);
       this.canvas.height = Math.floor(this.height * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -769,7 +773,7 @@
 
     // splitType: 0 none | 1 crossette 4-way split | 2 kamuro tip crackle | 3 palm gold-dust shedder
     addParticle(x, y, vx, vy, maxLife, size, color, drag, gravity, twinkle, color2 = null, strobe = false, splitType = 0, splitTime = 0) {
-      if (this.particles.length >= MAX_PARTICLES) return;
+      if (this.particles.length >= this.maxParticles) return;
       const tx = this.allocTrail();
       const ty = this.allocTrail();
       tx[0] = x;
@@ -944,28 +948,29 @@
       this.pushRocket(sx, this.height + 14, targetX, targetY, 1.3, "mega", true, ["#fff6d6", "#ffd369", "#ff7eb6", "#7ce8ff", "#c79bff"], 26);
     }
 
-    // 3-stage Supernova grand shell
+    // 3-stage Supernova grand shell (auto-scaled on mobile viewports so entire crown stays in frame)
     explodeMega(x, y) {
-      this.spawnBurstFlash(x, y, "#ffd875", Math.max(this.width, this.height) * 0.52, 220, 1.35);
+      const bs = this.burstScale || 1;
+      this.spawnBurstFlash(x, y, "#ffd875", Math.max(this.width, this.height) * 0.52, 220 * bs, 1.35);
       sound.playFireworkPop(1.9, true);
       this.schedule(() => sound.playFireworkPop(1.5, true), 460);
 
       // Layer 1: Sweeping Kamuro golden brocade crown with crackling tips
-      const outerCount = 148;
+      const outerCount = this.isCompact ? 116 : 148;
       const brocadeGold = ["#fff6d6", "#ffd369", "#f6a94b"];
       for (let i = 0; i < outerCount; i++) {
         const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.035;
-        const speed = 245 + Math.random() * 185;
+        const speed = (245 + Math.random() * 185) * bs;
         const life = 2.75 + Math.random() * 0.95;
-        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, life, 2.9 + Math.random() * 1.3, brocadeGold[i % 3], 0.97, 68, true, "#ffe9b3", true, i % 4 === 0 ? 2 : 0, life * 0.72);
+        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, life, 2.9 + Math.random() * 1.3, brocadeGold[i % 3], 0.97, 68 * bs, true, "#ffe9b3", true, i % 4 === 0 ? 2 : 0, life * 0.72);
       }
 
       // Layer 2: Color-shifting cyan -> sakura rose peony
-      const midCount = 88;
+      const midCount = this.isCompact ? 72 : 88;
       for (let i = 0; i < midCount; i++) {
         const angle = (Math.PI * 2 * i) / midCount + (Math.random() - 0.5) * 0.04;
-        const speed = 150 + Math.random() * 68;
-        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 2.1 + Math.random() * 0.45, 2.6 + Math.random() * 0.9, "#7ce8ff", 0.96, 46, true, "#ff7eb6", true);
+        const speed = (150 + Math.random() * 68) * bs;
+        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 2.1 + Math.random() * 0.45, 2.6 + Math.random() * 0.9, "#7ce8ff", 0.96, 46 * bs, true, "#ff7eb6", true);
       }
 
       // Layer 3: Tilted 3D Saturn halo ring
@@ -975,17 +980,17 @@
       const ringCount = 56;
       for (let i = 0; i < ringCount; i++) {
         const a = (Math.PI * 2 * i) / ringCount;
-        const ex = Math.cos(a) * 235;
-        const ey = Math.sin(a) * 92;
-        this.addParticle(x, y, ex * cosT - ey * sinT, ex * sinT + ey * cosT, 1.95, i % 4 === 0 ? 3.4 : 2.3, "#fff9e6", 0.962, 32, false, "#c79bff", i % 2 === 0);
+        const ex = Math.cos(a) * 235 * bs;
+        const ey = Math.sin(a) * 92 * bs;
+        this.addParticle(x, y, ex * cosT - ey * sinT, ex * sinT + ey * cosT, 1.95, i % 4 === 0 ? 3.4 : 2.3, "#fff9e6", 0.962, 32 * bs, false, "#c79bff", i % 2 === 0);
       }
 
       // Stage 2: outward wave of 12 splitting crossette comets
       this.schedule(() => {
         for (let k = 0; k < 12; k++) {
           const a = (Math.PI * 2 * k) / 12 + 0.15;
-          const sp = 230 + Math.random() * 35;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.15, 3.5, "#ffffff", 0.972, 36, false, "#ffd369", false, 1, 0.46);
+          const sp = (230 + Math.random() * 35) * bs;
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.15, 3.5, "#ffffff", 0.972, 36 * bs, false, "#ffd369", false, 1, 0.46);
         }
       }, 340);
 
@@ -1001,30 +1006,32 @@
       for (let k = 0; k < subCount; k++) {
         const a = (Math.PI * 2 * k) / subCount + 0.22;
         const sx = x + Math.cos(a) * radius;
-        const sy = y + Math.sin(a) * radius * 0.72 + 18;
+        const sy = y + Math.sin(a) * radius * 0.72 + 18 * bs;
         const pair = bouquetColors[k % bouquetColors.length];
-        this.schedule(() => this.explodeMiniFlower(sx, sy, pair[0], pair[1], 32), 660 + k * 75);
+        this.schedule(() => this.explodeMiniFlower(sx, sy, pair[0], pair[1], this.isCompact ? 24 : 32), 660 + k * 75);
       }
     }
 
     explodeMiniFlower(x, y, c1, c2, count = 28) {
-      this.spawnBurstFlash(x, y, c1, 130, 52, 0.62);
+      const bs = this.burstScale || 1;
+      this.spawnBurstFlash(x, y, c1, 130 * bs, 52 * bs, 0.62);
       sound.playFireworkPop(0.75, true);
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
-        const sp = 75 + Math.random() * 68;
-        this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.25 + Math.random() * 0.35, 2.2 + Math.random() * 0.8, (i & 1) === 0 ? c1 : c2, 0.952, 44, true, null, true);
+        const sp = (75 + Math.random() * 68) * bs;
+        this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.25 + Math.random() * 0.35, 2.2 + Math.random() * 0.8, (i & 1) === 0 ? c1 : c2, 0.952, 44 * bs, true, null, true);
       }
     }
 
     addHeartShape(x, y, count, scaleBase, scaleJitter, lifeBase, size, colorFn, color2, gravity) {
+      const bs = this.burstScale || 1;
       for (let i = 0; i < count; i++) {
         const t = (Math.PI * 2 * i) / count;
         const sinT = Math.sin(t);
         const hx = 16 * sinT * sinT * sinT;
         const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-        const scale = scaleBase + Math.random() * scaleJitter;
-        this.addParticle(x, y, hx * scale, hy * scale, lifeBase + Math.random() * 0.4, size + Math.random() * 0.8, colorFn(i), 0.96, gravity, true, color2, color2 !== null && i % 3 === 0);
+        const scale = (scaleBase + Math.random() * scaleJitter) * bs;
+        this.addParticle(x, y, hx * scale, hy * scale, lifeBase + Math.random() * 0.4, size + Math.random() * 0.8, colorFn(i), 0.96, gravity * bs, true, color2, color2 !== null && i % 3 === 0);
       }
     }
 
@@ -1034,17 +1041,18 @@
         return;
       }
 
+      const bs = this.burstScale || 1;
       const primary = palette[0];
       const accent = palette[1];
       const shiftColor = palette[2] || palette[0];
 
       // SENRIN-GIKU ("Thousand Flowers"): soft flash -> suspense pause -> 9 colorful mini-flowers
       if (style === "senrinGiku") {
-        this.spawnBurstFlash(x, y, "#fff4d2", 140, 68, 0.55);
+        this.spawnBurstFlash(x, y, "#fff4d2", 140 * bs, 68 * bs, 0.55);
         sound.playFireworkPop(0.95, false);
         for (let i = 0; i < 20; i++) {
           const a = (Math.PI * 2 * i) / 20;
-          this.addParticle(x, y, Math.cos(a) * 52, Math.sin(a) * 52, 0.55, 2.1, "#fff8e1", 0.94, 25, false);
+          this.addParticle(x, y, Math.cos(a) * 52 * bs, Math.sin(a) * 52 * bs, 0.55, 2.1, "#fff8e1", 0.94, 25 * bs, false);
         }
         const flowerPalettes = [
           ["#ff85b3", "#ffe8a3"],
@@ -1056,12 +1064,12 @@
         const spread = Math.min(this.width, this.height) * 0.145;
         this.schedule(() => {
           sound.playCrackle(1.35, 0.05);
-          this.explodeMiniFlower(x, y, "#ffe8a3", "#ff85b3", 26);
+          this.explodeMiniFlower(x, y, "#ffe8a3", "#ff85b3", 24);
           for (let k = 0; k < 8; k++) {
             const a = (Math.PI * 2 * k) / 8 + (Math.random() - 0.5) * 0.15;
             const r = spread * (0.78 + Math.random() * 0.34);
             const fp = flowerPalettes[k % flowerPalettes.length];
-            this.schedule(() => this.explodeMiniFlower(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82, fp[0], fp[1], 24), k * 34);
+            this.schedule(() => this.explodeMiniFlower(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82, fp[0], fp[1], 22), k * 34);
           }
         }, 250);
         return;
@@ -1069,100 +1077,101 @@
 
       // DOUBLE HEART: outer rose-pink heart + inner champagne-gold heart
       if (style === "doubleHeart") {
-        this.spawnBurstFlash(x, y, "#ff85b3", 250, 96, 0.92);
+        this.spawnBurstFlash(x, y, "#ff85b3", 250 * bs, 96 * bs, 0.92);
         sound.playFireworkPop(1.15, true);
-        this.addHeartShape(x, y, 76, 8.4, 1.1, 1.95, 2.6, (i) => (i % 4 === 0 ? "#ffe8a8" : "#ff7eb6"), "#ffd6e7", 22);
-        this.addHeartShape(x, y, 44, 4.7, 0.6, 1.65, 2.2, () => "#ffe699", null, 18);
+        this.addHeartShape(x, y, this.isCompact ? 62 : 76, 8.4, 1.1, 1.95, 2.6, (i) => (i % 4 === 0 ? "#ffe8a8" : "#ff7eb6"), "#ffd6e7", 22);
+        this.addHeartShape(x, y, this.isCompact ? 38 : 44, 4.7, 0.6, 1.65, 2.2, () => "#ffe699", null, 18);
         return;
       }
 
       // BROCADE CROWN: Kamuro golden weeping willow with crackling diamond tips
       if (style === "brocadeCrown") {
-        this.spawnBurstFlash(x, y, "#ffd875", 290, 115, 1.0);
+        this.spawnBurstFlash(x, y, "#ffd875", 290 * bs, 115 * bs, 1.0);
         sound.playFireworkPop(1.22, true);
-        const count = 96;
+        const count = this.isCompact ? 76 : 96;
         const golds = ["#fff6d6", "#ffd369", "#f5a94c", primary];
         for (let i = 0; i < count; i++) {
           const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.06;
-          const sp = 140 + Math.random() * 145;
+          const sp = (140 + Math.random() * 145) * bs;
           const life = 2.35 + Math.random() * 0.85;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, life, 2.5 + Math.random(), golds[i & 3], 0.971, 70, true, "#ffe7a8", true, i % 5 === 0 ? 2 : 0, life * 0.72);
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, life, 2.5 + Math.random(), golds[i & 3], 0.971, 70 * bs, true, "#ffe7a8", true, i % 5 === 0 ? 2 : 0, life * 0.72);
         }
-        for (let i = 0; i < 28; i++) {
-          const a = (Math.PI * 2 * i) / 28;
-          const sp = 62 + Math.random() * 44;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.25, 2.3, shiftColor, 0.95, 36, true);
+        for (let i = 0; i < 24; i++) {
+          const a = (Math.PI * 2 * i) / 24;
+          const sp = (62 + Math.random() * 44) * bs;
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.25, 2.3, shiftColor, 0.95, 36 * bs, true);
         }
         return;
       }
 
       // CROSSETTE: 16 blazing comets that split mid-air into 4-way crosses
       if (style === "crossette") {
-        this.spawnBurstFlash(x, y, primary, 240, 100, 0.95);
+        this.spawnBurstFlash(x, y, primary, 240 * bs, 100 * bs, 0.95);
         sound.playFireworkPop(1.12, true);
         for (let i = 0; i < 16; i++) {
           const a = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.04;
-          const sp = 185 + Math.random() * 42;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.1, 3.3, "#fffbe8", 0.972, 38, false, accent, false, 1, 0.44 + Math.random() * 0.08);
+          const sp = (185 + Math.random() * 42) * bs;
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.1, 3.3, "#fffbe8", 0.972, 38 * bs, false, accent, false, 1, 0.44 + Math.random() * 0.08);
         }
-        for (let i = 0; i < 26; i++) {
+        for (let i = 0; i < 24; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 35 + Math.random() * 68;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.2, 2.1, shiftColor, 0.95, 34, true, null, true);
+          const sp = (35 + Math.random() * 68) * bs;
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.2, 2.1, shiftColor, 0.95, 34 * bs, true, null, true);
         }
         return;
       }
 
       // SATURN: tilted 3D ring + contrasting jewel core
       if (style === "ringSaturn") {
-        this.spawnBurstFlash(x, y, accent, 230, 95, 0.88);
+        this.spawnBurstFlash(x, y, accent, 230 * bs, 95 * bs, 0.88);
         sound.playFireworkPop(1.0, false);
         const tilt = (Math.random() - 0.5) * 1.15;
         const cosT = Math.cos(tilt);
         const sinT = Math.sin(tilt);
         for (let i = 0; i < 52; i++) {
           const a = (Math.PI * 2 * i) / 52;
-          const ex = Math.cos(a) * 198;
-          const ey = Math.sin(a) * 76;
-          this.addParticle(x, y, ex * cosT - ey * sinT, ex * sinT + ey * cosT, 1.8, i % 4 === 0 ? 3.2 : 2.3, primary, 0.962, 34, false, shiftColor, i % 3 === 0);
+          const ex = Math.cos(a) * 198 * bs;
+          const ey = Math.sin(a) * 76 * bs;
+          this.addParticle(x, y, ex * cosT - ey * sinT, ex * sinT + ey * cosT, 1.8, i % 4 === 0 ? 3.2 : 2.3, primary, 0.962, 34 * bs, false, shiftColor, i % 3 === 0);
         }
-        for (let i = 0; i < 44; i++) {
-          const a = (Math.PI * 2 * i) / 44 + (Math.random() - 0.5) * 0.1;
-          const sp = 68 + Math.random() * 58;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.45, 2.3, shiftColor, 0.954, 44, true, accent, true);
+        for (let i = 0; i < 40; i++) {
+          const a = (Math.PI * 2 * i) / 40 + (Math.random() - 0.5) * 0.1;
+          const sp = (68 + Math.random() * 58) * bs;
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.45, 2.3, shiftColor, 0.954, 44 * bs, true, accent, true);
         }
         return;
       }
 
       // GOLDEN PALM: thick arching fronds shedding fine gold stardust
       if (style === "spiralPalm") {
-        this.spawnBurstFlash(x, y, "#ffd875", 250, 96, 0.95);
+        this.spawnBurstFlash(x, y, "#ffd875", 250 * bs, 96 * bs, 0.95);
         sound.playFireworkPop(1.15, true);
         for (let i = 0; i < 11; i++) {
           const a = (Math.PI * 2 * i) / 11 + (Math.random() - 0.5) * 0.08;
-          const sp = 195 + Math.random() * 55;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 24, 1.85 + Math.random() * 0.35, 3.6, "#fff5cc", 0.966, 74, false, "#f6b94d", true, 3, 0);
+          const sp = (195 + Math.random() * 55) * bs;
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 24 * bs, 1.85 + Math.random() * 0.35, 3.6, "#fff5cc", 0.966, 74 * bs, false, "#f6b94d", true, 3, 0);
         }
-        for (let i = 0; i < 34; i++) {
-          const a = (Math.PI * 2 * i) / 34;
-          const sp = 65 + Math.random() * 52;
-          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.3, 2.4, shiftColor, 0.95, 42, true);
+        for (let i = 0; i < 30; i++) {
+          const a = (Math.PI * 2 * i) / 30;
+          const sp = (65 + Math.random() * 52) * bs;
+          this.addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 1.3, 2.4, shiftColor, 0.95, 42 * bs, true);
         }
         return;
       }
 
       // COLOR-CHANGING PEONY / CHRYSANTHEMUM with strobe tips + contrasting pistil
-      this.spawnBurstFlash(x, y, primary, 235, 92, 0.88);
+      this.spawnBurstFlash(x, y, primary, 235 * bs, 92 * bs, 0.88);
       sound.playFireworkPop(0.96, style === "colorPeony");
-      for (let i = 0; i < 78; i++) {
-        const angle = (Math.PI * 2 * i) / 78 + (Math.random() - 0.5) * 0.07;
-        const speed = style === "colorPeony" ? 155 + Math.random() * 52 : 105 + Math.random() * 145;
-        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 1.65 + Math.random() * 0.55, 2.4 + Math.random() * 1.1, primary, 0.958, 52, true, shiftColor, true);
+      const peonyCount = this.isCompact ? 62 : 78;
+      for (let i = 0; i < peonyCount; i++) {
+        const angle = (Math.PI * 2 * i) / peonyCount + (Math.random() - 0.5) * 0.07;
+        const speed = (style === "colorPeony" ? 155 + Math.random() * 52 : 105 + Math.random() * 145) * bs;
+        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 1.65 + Math.random() * 0.55, 2.4 + Math.random() * 1.1, primary, 0.958, 52 * bs, true, shiftColor, true);
       }
-      for (let i = 0; i < 34; i++) {
-        const angle = (Math.PI * 2 * i) / 34;
-        const speed = 72 + Math.random() * 36;
-        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 1.25 + Math.random() * 0.3, 2.2, accent, 0.952, 42, true);
+      for (let i = 0; i < 30; i++) {
+        const angle = (Math.PI * 2 * i) / 30;
+        const speed = (72 + Math.random() * 36) * bs;
+        this.addParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 1.25 + Math.random() * 0.3, 2.2, accent, 0.952, 42 * bs, true);
       }
     }
 
@@ -1744,6 +1753,34 @@
       visible = false;
       if (halo) halo.classList.remove("is-active", "is-hovering", "is-pressed");
     });
+
+    // Touch stardust & ripple effects for mobile smartphones & tablets
+    window.addEventListener(
+      "touchstart",
+      (evt) => {
+        if (!evt.touches || !evt.touches.length) return;
+        const t = evt.touches[0];
+        lastSparkX = t.clientX;
+        lastSparkY = t.clientY;
+        sky.spawnClickRipple(t.clientX, t.clientY);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (evt) => {
+        if (!evt.touches || !evt.touches.length) return;
+        const t = evt.touches[0];
+        const dist = Math.hypot(t.clientX - lastSparkX, t.clientY - lastSparkY);
+        if (dist > 12) {
+          sky.spawnMouseSpark(t.clientX, t.clientY, dist > 36 ? 2 : 1);
+          lastSparkX = t.clientX;
+          lastSparkY = t.clientY;
+        }
+      },
+      { passive: true }
+    );
   }
 
   initMouseEffects();
@@ -1812,8 +1849,10 @@
       const bubble = document.createElement("div");
       bubble.className = "fx-pop-text";
       bubble.textContent = text;
-      bubble.style.left = `${x}px`;
-      bubble.style.top = `${y}px`;
+      const safeX = Math.max(96, Math.min(window.innerWidth - 96, x));
+      const safeY = Math.max(72, y);
+      bubble.style.left = `${safeX}px`;
+      bubble.style.top = `${safeY}px`;
       el.fxBurstLayer.appendChild(bubble);
       setTimeout(() => bubble.remove(), 1200);
     }
@@ -1898,9 +1937,10 @@
 
       const fireEffects = () => {
         if (burst) {
-          sky.burstConfetti(26, window.innerWidth * 0.14, window.innerHeight * 0.5);
+          const wingY = window.innerWidth <= 920 ? window.innerHeight * 0.84 : window.innerHeight * 0.5;
+          sky.burstConfetti(22, window.innerWidth * 0.16, wingY);
           sky.schedule(() => {
-            sky.burstConfetti(26, window.innerWidth * 0.86, window.innerHeight * 0.5);
+            sky.burstConfetti(22, window.innerWidth * 0.84, wingY);
           }, 180);
         }
         if (playSound) {
@@ -2658,6 +2698,52 @@
     if (evt.key === "ArrowLeft") navigateWishPrev();
     else if (evt.key === "ArrowRight") navigateWishNext();
   });
+
+  // Natural horizontal swipe navigation for mobile phones (swipe left = next wish, swipe right = previous wish)
+  let touchSwipeStartX = 0;
+  let touchSwipeStartY = 0;
+  let touchSwipeValid = false;
+
+  document.addEventListener(
+    "touchstart",
+    (evt) => {
+      if (sound.enabled && sound.ctx && sound.ctx.state === "suspended") {
+        sound.ctx.resume();
+      }
+      if (!evt.touches || evt.touches.length !== 1) {
+        touchSwipeValid = false;
+        return;
+      }
+      if (evt.target && evt.target.closest("button, a")) {
+        touchSwipeValid = false;
+        return;
+      }
+      touchSwipeStartX = evt.touches[0].clientX;
+      touchSwipeStartY = evt.touches[0].clientY;
+      touchSwipeValid = true;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchend",
+    (evt) => {
+      if (sound.enabled && sound.ctx && sound.ctx.state === "suspended") {
+        sound.ctx.resume();
+      }
+      if (!touchSwipeValid || !evt.changedTouches || !evt.changedTouches.length) return;
+      touchSwipeValid = false;
+      if (state.scene !== "wishes" && state.scene !== "finale") return;
+
+      const dx = evt.changedTouches[0].clientX - touchSwipeStartX;
+      const dy = evt.changedTouches[0].clientY - touchSwipeStartY;
+      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        if (dx < 0) navigateWishNext();
+        else navigateWishPrev();
+      }
+    },
+    { passive: true }
+  );
 
   el.btnWatchFireworks.addEventListener("click", () => {
     enterFireworksShow();
