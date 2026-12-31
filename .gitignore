@@ -1,5 +1,6 @@
-# Legacy unused assets (kept locally, excluded from deployed site)
+# Legacy unused assets & local social media promos (kept locally)
 assets/images/sheep-*.png
+fb-story-2027.jpg
 
 # OS & editor files
 .DS_Store

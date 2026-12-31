@@ -509,7 +509,7 @@
   </button>
 
   <!-- =========================================================
-       GRAND ROYAL RED VELVET THEATER CURTAIN (VÉN CONG TỪ DƯỚI SANG 2 BÊN)
+       GRAND ROYAL RED VELVET THEATER CURTAIN (GPU-OPTIMIZED FOR MOBILE & DESKTOP)
   ========================================================== -->
   <div id="curtain-transition" class="curtain-transition" aria-hidden="true">
     <svg
@@ -520,25 +520,18 @@
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <!-- Plush royal crimson velvet base gradients -->
-        <linearGradient id="velvetLeftBase" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#4e040e" />
-          <stop offset="38%" stop-color="#8f0b1c" />
-          <stop offset="76%" stop-color="#a80f23" />
-          <stop offset="100%" stop-color="#5c0510" />
+        <!-- Plush royal crimson velvet base gradients (spotlight depth baked in — zero duplicate full-screen overdraw) -->
+        <linearGradient id="velvetLeftBase" x1="0%" y1="10%" x2="100%" y2="90%">
+          <stop offset="0%" stop-color="#3a0209" />
+          <stop offset="36%" stop-color="#860919" />
+          <stop offset="74%" stop-color="#a50e22" />
+          <stop offset="100%" stop-color="#4c040d" />
         </linearGradient>
-        <linearGradient id="velvetRightBase" x1="100%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#4e040e" />
-          <stop offset="38%" stop-color="#8f0b1c" />
-          <stop offset="76%" stop-color="#a80f23" />
-          <stop offset="100%" stop-color="#5c0510" />
-        </linearGradient>
-        <!-- Velvet drape vertical vignette for rich stage spotlight depth -->
-        <linearGradient id="velvetSpotlight" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#1a0104" stop-opacity="0.62" />
-          <stop offset="28%" stop-color="#ff6e7f" stop-opacity="0.08" />
-          <stop offset="68%" stop-color="#000000" stop-opacity="0.16" />
-          <stop offset="100%" stop-color="#1a0104" stop-opacity="0.72" />
+        <linearGradient id="velvetRightBase" x1="100%" y1="10%" x2="0%" y2="90%">
+          <stop offset="0%" stop-color="#3a0209" />
+          <stop offset="36%" stop-color="#860919" />
+          <stop offset="74%" stop-color="#a50e22" />
+          <stop offset="100%" stop-color="#4c040d" />
         </linearGradient>
         <!-- Embroidered bullion champagne-gold curtain trim -->
         <linearGradient id="curtainGoldTrim" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -548,48 +541,65 @@
           <stop offset="78%" stop-color="#fff0b8" />
           <stop offset="100%" stop-color="#b8781d" />
         </linearGradient>
-        <!-- Top scalloped valance crimson gradient -->
-        <linearGradient id="valanceRed" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#3e020a" />
-          <stop offset="55%" stop-color="#8b091a" />
-          <stop offset="100%" stop-color="#5b0510" />
-        </linearGradient>
-        <filter id="curtainDropShadow" x="-15%" y="-5%" width="130%" height="115%">
-          <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#000000" flood-opacity="0.72" />
-        </filter>
       </defs>
 
-      <!-- Left Velvet Curtain Group -->
-      <g id="curtain-left-group" filter="url(#curtainDropShadow)">
+      <!-- Left Velvet Curtain Group (Zero Gaussian filter — fast vector stage shadow + batched compound pleats) -->
+      <g id="curtain-left-group">
+        <path id="curtain-left-shadow" fill="none" stroke="#030208" stroke-width="26" stroke-opacity="0.46" stroke-linecap="round" d="" />
         <path id="curtain-left-body" fill="url(#velvetLeftBase)" d="M0,0 L0,0 L0,1000 L0,1000 Z" />
-        <g id="curtain-left-folds"></g>
-        <path id="curtain-left-shade" fill="url(#velvetSpotlight)" d="M0,0 L0,0 L0,1000 L0,1000 Z" />
+        <path id="curtain-left-folds-dark" fill="#200105" opacity="0.34" d="" />
+        <path id="curtain-left-folds-light" fill="#ff7c8d" opacity="0.16" d="" />
         <path id="curtain-left-trim-outer" fill="none" stroke="url(#curtainGoldTrim)" stroke-width="7" stroke-linecap="round" d="" />
-        <path id="curtain-left-trim-inner" fill="none" stroke="#fff3c4" stroke-width="2" stroke-dasharray="6 7" opacity="0.82" d="" />
+        <path id="curtain-left-trim-inner" fill="none" stroke="#fff3c4" stroke-width="1.6" opacity="0.72" d="" />
       </g>
 
       <!-- Right Velvet Curtain Group -->
-      <g id="curtain-right-group" filter="url(#curtainDropShadow)">
+      <g id="curtain-right-group">
+        <path id="curtain-right-shadow" fill="none" stroke="#030208" stroke-width="26" stroke-opacity="0.46" stroke-linecap="round" d="" />
         <path id="curtain-right-body" fill="url(#velvetRightBase)" d="M1000,0 L1000,0 L1000,1000 L1000,1000 Z" />
-        <g id="curtain-right-folds"></g>
-        <path id="curtain-right-shade" fill="url(#velvetSpotlight)" d="M1000,0 L1000,0 L1000,1000 L1000,1000 Z" />
+        <path id="curtain-right-folds-dark" fill="#200105" opacity="0.34" d="" />
+        <path id="curtain-right-folds-light" fill="#ff7c8d" opacity="0.16" d="" />
         <path id="curtain-right-trim-outer" fill="none" stroke="url(#curtainGoldTrim)" stroke-width="7" stroke-linecap="round" d="" />
-        <path id="curtain-right-trim-inner" fill="none" stroke="#fff3c4" stroke-width="2" stroke-dasharray="6 7" opacity="0.82" d="" />
+        <path id="curtain-right-trim-inner" fill="none" stroke="#fff3c4" stroke-width="1.6" opacity="0.72" d="" />
       </g>
+    </svg>
 
-      <!-- Grand Top Scalloped Velvet Valance (Diềm rèm đỏ viền vàng trên đỉnh sân khấu) -->
-      <g id="curtain-valance" filter="url(#curtainDropShadow)" transform="translate(0, -140)">
-        <path
-          fill="url(#valanceRed)"
-          d="M-10,-10 L1010,-10 L1010,72 Q916,122 833,72 Q750,122 666,72 Q583,122 500,72 Q416,122 333,72 Q250,122 166,72 Q83,122 -10,72 Z"
-        />
-        <path
-          fill="none"
-          stroke="url(#curtainGoldTrim)"
-          stroke-width="5"
-          d="M-10,72 Q83,122 166,72 Q250,122 333,72 Q416,122 500,72 Q583,122 666,72 Q750,122 833,72 Q916,122 1010,72"
-        />
-      </g>
+    <!-- Dedicated GPU-composited Top Scalloped Velvet Valance (rasterized once, moved via translate3d) -->
+    <svg
+      id="curtain-valance"
+      class="curtain-valance-svg"
+      viewBox="0 0 1000 140"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="valanceRed" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#360208" />
+          <stop offset="55%" stop-color="#8b091a" />
+          <stop offset="100%" stop-color="#5b0510" />
+        </linearGradient>
+        <linearGradient id="valanceGoldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#c98d2e" />
+          <stop offset="50%" stop-color="#fff0b8" />
+          <stop offset="100%" stop-color="#b8781d" />
+        </linearGradient>
+      </defs>
+      <!-- Soft built-in vector shadow under valance scallops -->
+      <path
+        fill="#030208"
+        opacity="0.45"
+        d="M-10,-10 L1010,-10 L1010,83 Q916,134 833,83 Q750,134 666,83 Q583,134 500,83 Q416,134 333,83 Q250,134 166,83 Q83,134 -10,83 Z"
+      />
+      <path
+        fill="url(#valanceRed)"
+        d="M-10,-10 L1010,-10 L1010,72 Q916,122 833,72 Q750,122 666,72 Q583,122 500,72 Q416,122 333,72 Q250,122 166,72 Q83,122 -10,72 Z"
+      />
+      <path
+        fill="none"
+        stroke="url(#valanceGoldTrim)"
+        stroke-width="5"
+        d="M-10,72 Q83,122 166,72 Q250,122 333,72 Q416,122 500,72 Q583,122 666,72 Q750,122 833,72 Q916,122 1010,72"
+      />
     </svg>
 
     <div class="curtain-seam"></div>

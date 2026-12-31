@@ -203,14 +203,16 @@
     btnWishNext: document.getElementById("btn-wish-next"),
     curtain: document.getElementById("curtain-transition"),
     curtainYearKicker: document.getElementById("curtain-year-kicker"),
+    curtainLeftShadow: document.getElementById("curtain-left-shadow"),
     curtainLeftBody: document.getElementById("curtain-left-body"),
-    curtainLeftFolds: document.getElementById("curtain-left-folds"),
-    curtainLeftShade: document.getElementById("curtain-left-shade"),
+    curtainLeftFoldsDark: document.getElementById("curtain-left-folds-dark"),
+    curtainLeftFoldsLight: document.getElementById("curtain-left-folds-light"),
     curtainLeftTrimOuter: document.getElementById("curtain-left-trim-outer"),
     curtainLeftTrimInner: document.getElementById("curtain-left-trim-inner"),
+    curtainRightShadow: document.getElementById("curtain-right-shadow"),
     curtainRightBody: document.getElementById("curtain-right-body"),
-    curtainRightFolds: document.getElementById("curtain-right-folds"),
-    curtainRightShade: document.getElementById("curtain-right-shade"),
+    curtainRightFoldsDark: document.getElementById("curtain-right-folds-dark"),
+    curtainRightFoldsLight: document.getElementById("curtain-right-folds-light"),
     curtainRightTrimOuter: document.getElementById("curtain-right-trim-outer"),
     curtainRightTrimInner: document.getElementById("curtain-right-trim-inner"),
     curtainValance: document.getElementById("curtain-valance"),
@@ -547,6 +549,7 @@
 
       this.mode = "intro"; // intro | midnight | wishes | finale | fireworks
       this.showPhase = "idle"; // idle | mega | barrage
+      this.curtainPhase = "none"; // none | closing | closed | opening
       this.choreoStep = 0;
       this.lastTime = performance.now();
       this.fireworkCooldown = 0;
@@ -655,6 +658,23 @@
     clearScheduled() {
       this.pendingTimers.forEach((id) => clearTimeout(id));
       this.pendingTimers.clear();
+    }
+
+    // Frees all active rockets/particles/flashes once the opaque velvet curtain closes
+    setCurtainPhase(phase) {
+      this.curtainPhase = phase;
+      if (phase === "closing") {
+        this.clearScheduled();
+      } else if (phase === "closed") {
+        this.clearScheduled();
+        this.rockets.length = 0;
+        this.burstFlashes.length = 0;
+        this.confetti.length = 0;
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          this.releaseParticle(i);
+        }
+        this.ctx.clearRect(0, 0, this.width, this.height);
+      }
     }
 
     resize() {
@@ -1290,7 +1310,7 @@
       const dt = Math.min(0.05, (now - this.lastTime) / 1000);
       this.lastTime = now;
 
-      if (document.hidden) {
+      if (document.hidden || this.curtainPhase === "closed") {
         requestAnimationFrame((t) => this.loop(t));
         return;
       }
@@ -1358,9 +1378,11 @@
       }
       ctx.globalAlpha = 1;
 
-      // 4. Automatic Fireworks Cadence by Scene
+      // 4. Automatic Fireworks Cadence by Scene (paused while velvet curtain is in motion so mobile GPU stays at 60fps)
       this.fireworkCooldown -= dt;
-      if (this.fireworkCooldown <= 0) {
+      if (this.curtainPhase !== "none") {
+        this.fireworkCooldown = Math.max(this.fireworkCooldown, 0.35);
+      } else if (this.fireworkCooldown <= 0) {
         if (this.mode === "midnight") {
           const roll = Math.random();
           const st = roll < 0.22 ? "senrinGiku" : roll < 0.48 ? "brocadeCrown" : null;
@@ -2199,52 +2221,21 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. PRO ROYAL RED VELVET OPERA CURTAIN & WISHES SEQUENCE CONTROLLER
+     7. GPU-OPTIMIZED ROYAL RED VELVET CURTAIN & WISHES SEQUENCE CONTROLLER
   ------------------------------------------------------------------------ */
   class VelvetCurtain {
     constructor() {
       this.rafId = null;
       this.timers = [];
-      this.foldCount = 10;
-      this.leftFoldPaths = [];
-      this.rightFoldPaths = [];
       this.isPlaying = false;
-      this.initFolds();
     }
 
-    initFolds() {
-      if (!el.curtainLeftFolds || !el.curtainRightFolds) return;
-      const NS = "http://www.w3.org/2000/svg";
-      el.curtainLeftFolds.innerHTML = "";
-      el.curtainRightFolds.innerHTML = "";
-      this.leftFoldPaths = [];
-      this.rightFoldPaths = [];
-
-      for (let i = 0; i < this.foldCount; i++) {
-        const isHighlight = i % 2 === 1;
-        const opacity = isHighlight ? "0.17" : "0.34";
-        const fill = isHighlight ? "#ff7c8d" : "#220106";
-
-        const lp = document.createElementNS(NS, "path");
-        lp.setAttribute("fill", fill);
-        lp.setAttribute("opacity", opacity);
-        el.curtainLeftFolds.appendChild(lp);
-        this.leftFoldPaths.push(lp);
-
-        const rp = document.createElementNS(NS, "path");
-        rp.setAttribute("fill", fill);
-        rp.setAttribute("opacity", opacity);
-        el.curtainRightFolds.appendChild(rp);
-        this.rightFoldPaths.push(rp);
-      }
-    }
-
-    render(topX, cp1X, cp2X, botX, valanceY = 0) {
+    render(topX, cp1X, cp2X, botX, valancePct = -105) {
       if (!el.curtainLeftBody || !el.curtainRightBody) return;
 
       const outerL = -40;
       const outerR = 1040;
-      const lerp = (a, b, f) => a + (b - a) * f;
+      const foldCount = window.innerWidth < 768 ? 6 : 9;
 
       const tStr = topX.toFixed(1);
       const c1Str = cp1X.toFixed(1);
@@ -2255,8 +2246,8 @@
       const leftTrimD = `M${tStr},-10 C${c1Str},340 ${c2Str},680 ${bStr},1010`;
       const leftInnerD = `M${(topX - 11).toFixed(1)},-10 C${(cp1X - 11).toFixed(1)},340 ${(cp2X - 11).toFixed(1)},680 ${(botX - 11).toFixed(1)},1010`;
 
+      if (el.curtainLeftShadow) el.curtainLeftShadow.setAttribute("d", leftTrimD);
       el.curtainLeftBody.setAttribute("d", leftBodyD);
-      el.curtainLeftShade.setAttribute("d", leftBodyD);
       el.curtainLeftTrimOuter.setAttribute("d", leftTrimD);
       el.curtainLeftTrimInner.setAttribute("d", leftInnerD);
 
@@ -2273,34 +2264,59 @@
       const rightTrimD = `M${rtStr},-10 C${rc1Str},340 ${rc2Str},680 ${rbStr},1010`;
       const rightInnerD = `M${(rTop + 11).toFixed(1)},-10 C${(rCp1 + 11).toFixed(1)},340 ${(rCp2 + 11).toFixed(1)},680 ${(rBot + 11).toFixed(1)},1010`;
 
+      if (el.curtainRightShadow) el.curtainRightShadow.setAttribute("d", rightTrimD);
       el.curtainRightBody.setAttribute("d", rightBodyD);
-      el.curtainRightShade.setAttribute("d", rightBodyD);
       el.curtainRightTrimOuter.setAttribute("d", rightTrimD);
       el.curtainRightTrimInner.setAttribute("d", rightInnerD);
 
-      for (let i = 0; i < this.foldCount; i++) {
-        const f0 = i / this.foldCount;
-        const f1 = (i + 0.52) / this.foldCount;
+      // Batch all dark pleats & highlight pleats into 2 compound paths per side (4 setAttribute calls instead of 20!)
+      let leftDarkD = "";
+      let leftLightD = "";
+      let rightDarkD = "";
+      let rightLightD = "";
+      const spanTop = topX - outerL;
+      const spanCp1 = cp1X - outerL;
+      const spanCp2 = cp2X - outerL;
+      const spanBot = botX - outerL;
 
-        const lt0 = lerp(outerL, topX, f0), lc10 = lerp(outerL, cp1X, f0), lc20 = lerp(outerL, cp2X, f0), lb0 = lerp(outerL, botX, f0);
-        const lt1 = lerp(outerL, topX, f1), lc11 = lerp(outerL, cp1X, f1), lc21 = lerp(outerL, cp2X, f1), lb1 = lerp(outerL, botX, f1);
-        this.leftFoldPaths[i].setAttribute(
-          "d",
+      for (let i = 0; i < foldCount; i++) {
+        const f0 = i / foldCount;
+        const f1 = (i + 0.52) / foldCount;
+
+        const lt0 = outerL + spanTop * f0;
+        const lc10 = outerL + spanCp1 * f0;
+        const lc20 = outerL + spanCp2 * f0;
+        const lb0 = outerL + spanBot * f0;
+
+        const lt1 = outerL + spanTop * f1;
+        const lc11 = outerL + spanCp1 * f1;
+        const lc21 = outerL + spanCp2 * f1;
+        const lb1 = outerL + spanBot * f1;
+
+        const lSeg =
           `M${lt0.toFixed(1)},-10 C${lc10.toFixed(1)},340 ${lc20.toFixed(1)},680 ${lb0.toFixed(1)},1010 ` +
-          `L${lb1.toFixed(1)},1010 C${lc21.toFixed(1)},680 ${lc11.toFixed(1)},340 ${lt1.toFixed(1)},-10 Z`
-        );
+          `L${lb1.toFixed(1)},1010 C${lc21.toFixed(1)},680 ${lc11.toFixed(1)},340 ${lt1.toFixed(1)},-10 Z `;
 
-        const rt0 = 1000 - lt0, rc10 = 1000 - lc10, rc20 = 1000 - lc20, rb0 = 1000 - lb0;
-        const rt1 = 1000 - lt1, rc11 = 1000 - lc11, rc21 = 1000 - lc21, rb1 = 1000 - lb1;
-        this.rightFoldPaths[i].setAttribute(
-          "d",
-          `M${rt0.toFixed(1)},-10 C${rc10.toFixed(1)},340 ${rc20.toFixed(1)},680 ${rb0.toFixed(1)},1010 ` +
-          `L${rb1.toFixed(1)},1010 C${rc21.toFixed(1)},680 ${rc11.toFixed(1)},340 ${rt1.toFixed(1)},-10 Z`
-        );
+        const rSeg =
+          `M${(1000 - lt0).toFixed(1)},-10 C${(1000 - lc10).toFixed(1)},340 ${(1000 - lc20).toFixed(1)},680 ${(1000 - lb0).toFixed(1)},1010 ` +
+          `L${(1000 - lb1).toFixed(1)},1010 C${(1000 - lc21).toFixed(1)},680 ${(1000 - lc11).toFixed(1)},340 ${(1000 - lt1).toFixed(1)},-10 Z `;
+
+        if ((i & 1) === 1) {
+          leftLightD += lSeg;
+          rightLightD += rSeg;
+        } else {
+          leftDarkD += lSeg;
+          rightDarkD += rSeg;
+        }
       }
 
+      if (el.curtainLeftFoldsDark) el.curtainLeftFoldsDark.setAttribute("d", leftDarkD);
+      if (el.curtainLeftFoldsLight) el.curtainLeftFoldsLight.setAttribute("d", leftLightD);
+      if (el.curtainRightFoldsDark) el.curtainRightFoldsDark.setAttribute("d", rightDarkD);
+      if (el.curtainRightFoldsLight) el.curtainRightFoldsLight.setAttribute("d", rightLightD);
+
       if (el.curtainValance) {
-        el.curtainValance.setAttribute("transform", `translate(0, ${valanceY.toFixed(1)})`);
+        el.curtainValance.style.transform = `translate3d(0, ${valancePct.toFixed(2)}%, 0)`;
       }
     }
 
@@ -2327,10 +2343,11 @@
       this.rafId = requestAnimationFrame(frame);
     }
 
-    play(onClosedCallback, onOpenStartCallback) {
+    play(onClosedCallback, onOpenStartCallback, onOpenDoneCallback) {
       if (!el.curtain) {
         if (onClosedCallback) onClosedCallback();
         if (onOpenStartCallback) onOpenStartCallback();
+        if (onOpenDoneCallback) onOpenDoneCallback();
         return;
       }
 
@@ -2338,14 +2355,16 @@
       this.timers.forEach((t) => clearTimeout(t));
       this.timers = [];
       this.isPlaying = true;
+      document.body.classList.add("is-curtain-moving");
+      sky.setCurtainPhase("closing");
 
       el.curtain.classList.remove("is-closed");
       el.curtain.classList.add("is-active");
-      this.render(-40, -40, -40, -40, -145);
+      this.render(-40, -40, -40, -40, -105);
 
-      // PHASE 1: Plush crimson curtains glide smoothly inward with subtle fabric inertia (1050ms)
+      // PHASE 1: Plush crimson curtains glide smoothly inward with subtle fabric inertia (1000ms)
       this.animatePhase(
-        1050,
+        1000,
         (t) => {
           const lead = this.easeInOutCubic(t);
           const trail = this.easeInOutCubic(Math.max(0, Math.min(1, (t - 0.08) / 0.92)));
@@ -2353,11 +2372,12 @@
           const cp1X = -40 + 542 * (lead * 0.72 + trail * 0.28);
           const cp2X = -40 + 542 * (lead * 0.35 + trail * 0.65);
           const botX = -40 + 542 * trail;
-          const valanceY = -145 + 145 * this.easeOutQuart(Math.min(1, t * 1.2));
-          this.render(topX, cp1X, cp2X, botX, valanceY);
+          const valancePct = -105 + 105 * this.easeOutQuart(Math.min(1, t * 1.2));
+          this.render(topX, cp1X, cp2X, botX, valancePct);
         },
         () => {
-          // PHASE 2: Closed at center — glow golden seam & show poetic intertitle (1350ms)
+          // PHASE 2: Closed at center — pause canvas behind opaque velvet, swap DOM quietly, show intertitle (1350ms)
+          sky.setCurtainPhase("closed");
           this.render(502, 502, 502, 502, 0);
           el.curtain.classList.add("is-closed");
           sound.playChime(523.25, 2.4, 0.2, "sine");
@@ -2366,12 +2386,13 @@
 
           this.timers.push(
             setTimeout(() => {
-              // PHASE 3: GRAND OPERA BOTTOM-FIRST CURVED SWAG REVEAL (2050ms)
+              // PHASE 3: GRAND OPERA BOTTOM-FIRST CURVED SWAG REVEAL (1900ms, 100% dedicated GPU headroom)
               el.curtain.classList.remove("is-closed");
+              sky.setCurtainPhase("opening");
               if (onOpenStartCallback) onOpenStartCallback();
 
               this.animatePhase(
-                2050,
+                1900,
                 (t) => {
                   const botP = this.easeInOutCubic(Math.min(1, t / 0.58));
                   const cp2P = this.easeInOutCubic(Math.max(0, Math.min(1, (t - 0.1) / 0.64)));
@@ -2383,13 +2404,16 @@
                   const cp1X = 502 - 542 * cp1P;
                   const cp2X = 502 - 542 * cp2P;
                   const botX = 502 - 548 * botP;
-                  const valanceY = -145 * valP;
+                  const valancePct = -105 * valP;
 
-                  this.render(topX, cp1X, cp2X, botX, valanceY);
+                  this.render(topX, cp1X, cp2X, botX, valancePct);
                 },
                 () => {
                   this.isPlaying = false;
+                  document.body.classList.remove("is-curtain-moving");
+                  sky.setCurtainPhase("none");
                   el.curtain.classList.remove("is-active");
+                  if (onOpenDoneCallback) onOpenDoneCallback();
                 }
               );
             }, 1350)
@@ -2421,11 +2445,24 @@
       velvetCurtain.play(
         () => {
           setActiveScene("wishes");
-          showWish(0);
+          // Quietly prepare Scene 3 DOM & decode image while curtain is stationary & closed
+          showWish(0, true);
         },
         () => {
           state.wishElapsed = 0;
           startWishProgressLoop();
+        },
+        () => {
+          // Celebratory fireworks welcome right as the curtain finishes sweeping open!
+          if (state.scene === "wishes") {
+            sound.playChime(659.25, 1.8, 0.14, "sine");
+            sky.launchFirework(window.innerWidth * 0.18, window.innerHeight * 0.22);
+            state.wishFireworkTimer = setTimeout(() => {
+              if (state.scene === "wishes") {
+                sky.launchFirework(window.innerWidth * 0.82, window.innerHeight * 0.19);
+              }
+            }, 340);
+          }
         }
       );
     }, MIDNIGHT_OVERTURE_MS);
@@ -2459,7 +2496,7 @@
     startWishProgressLoop();
   }
 
-  function showWish(index) {
+  function showWish(index, quietEntrance = false) {
     if (index < 0) index = 0;
     if (index >= LIFE_ASPECTS.length) {
       enterFinaleScene();
@@ -2489,9 +2526,8 @@
     // Smoothly swap floating icon & poetic copy
     clearTimeout(state.wishSwapTimer);
     clearTimeout(state.wishFireworkTimer);
-    el.wishContent.classList.add("is-swapping");
 
-    state.wishSwapTimer = setTimeout(() => {
+    const applyWishDOM = () => {
       document.documentElement.style.setProperty("--accent-primary", item.accent);
       el.wishIconOrb.style.color = item.accent;
       el.wishIconOrb.style.background = `radial-gradient(circle at 30% 30%, ${item.accentSoft}, rgba(10, 16, 38, 0.48))`;
@@ -2502,17 +2538,27 @@
       el.wishBody.textContent = item.body;
       el.wishQuote.textContent = item.quote;
       el.wishChapterTag.textContent = `${item.chapter} • ${item.badge}`;
+    };
 
+    if (quietEntrance) {
+      // Behind closed velvet curtain: apply DOM immediately with zero hidden fireworks/confetti lag
       el.wishContent.classList.remove("is-swapping");
+      applyWishDOM();
+    } else {
+      el.wishContent.classList.add("is-swapping");
+      state.wishSwapTimer = setTimeout(() => {
+        applyWishDOM();
+        el.wishContent.classList.remove("is-swapping");
 
-      sound.playChime(659.25 + index * 65, 1.8, 0.14, "sine");
-      sky.launchFirework(window.innerWidth * 0.14, window.innerHeight * 0.22);
-      state.wishFireworkTimer = setTimeout(() => {
-        if (state.scene === "wishes") {
-          sky.launchFirework(window.innerWidth * 0.86, window.innerHeight * 0.19);
-        }
-      }, 420);
-    }, 300);
+        sound.playChime(659.25 + index * 65, 1.8, 0.14, "sine");
+        sky.launchFirework(window.innerWidth * 0.14, window.innerHeight * 0.22);
+        state.wishFireworkTimer = setTimeout(() => {
+          if (state.scene === "wishes") {
+            sky.launchFirework(window.innerWidth * 0.86, window.innerHeight * 0.19);
+          }
+        }, 420);
+      }, 300);
+    }
 
     // Smoothly morph both flanking 20 | 27 wings in place with the aspect's ribbons & glow
     const yearStr = String(state.targetYear);
@@ -2527,10 +2573,10 @@
         isPrevYear: false,
         accentColor: item.accent,
         mode: "default",
-        playSound: true,
-        burst: true,
+        playSound: !quietEntrance,
+        burst: !quietEntrance,
       });
-    }, 220);
+    }, quietEntrance ? 60 : 220);
   }
 
   function startWishProgressLoop() {
