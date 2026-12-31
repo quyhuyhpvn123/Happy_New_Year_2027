@@ -1,0 +1,7 @@
+# Legacy unused assets (kept locally, excluded from deployed site)
+assets/images/sheep-*.png
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/

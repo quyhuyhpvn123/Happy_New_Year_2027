@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chúc Mừng Năm Mới 2027 — Đếm Ngược Giao Thừa</title>
+  <meta name="description" content="Hành trình đếm ngược 00:00 Giao Thừa cùng pháo hoa rực rỡ và những lời chúc năm mới trọn vẹn yêu thương." />
+  <meta name="theme-color" content="#070b1c" />
+
+  <!-- Open Graph / Zalo / Facebook / Messenger Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://quyhuyhp123.github.io/hpny/" />
+  <meta property="og:title" content="Chúc Mừng Năm Mới 2027 — Đếm Ngược Giao Thừa" />
+  <meta property="og:description" content="Hành trình đếm ngược 00:00 Giao Thừa cùng pháo hoa rực rỡ và những lời chúc năm mới trọn vẹn yêu thương." />
+  <meta property="og:image" content="https://quyhuyhp123.github.io/hpny/assets/images/scene-intro.jpg" />
+  <meta property="og:image:alt" content="Chúc Mừng Năm Mới 2027 — Đêm Giao Thừa Pháo Hoa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Chúc Mừng Năm Mới 2027 — Đếm Ngược Giao Thừa" />
+  <meta name="twitter:description" content="Hành trình đếm ngược 00:00 Giao Thừa cùng pháo hoa rực rỡ và những lời chúc năm mới trọn vẹn yêu thương." />
+  <meta name="twitter:image" content="https://quyhuyhp123.github.io/hpny/assets/images/scene-intro.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090e24'/%3E%3Cpath d='M32 10 L37 27 L54 32 L37 37 L32 54 L27 37 L10 32 L27 27 Z' fill='%23f5c26b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Atmospheric Sky, Fireworks, Stardust Mouse Trail & Particles Canvas -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Luminous Trailing Golden Mouse Halo (Desktop fine-pointer) -->
+  <div id="cursor-halo" class="cursor-halo" aria-hidden="true"></div>
+
+  <!-- Floating HUD Controls -->
+  <header class="top-hud" role="banner">
+    <div class="brand-mark">
+      <span class="brand-star" aria-hidden="true">✦</span>
+      <span class="brand-text" id="hud-year-label">Giao Thừa 2027</span>
+    </div>
+    <div class="hud-actions">
+      <button
+        type="button"
+        id="btn-back-finale"
+        class="hud-btn hud-btn--hidden"
+        aria-label="Quay lại lời chúc cuối"
+        title="Quay lại lời chúc cuối"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span class="hud-btn-label">Quay lại</span>
+      </button>
+
+      <button
+        type="button"
+        id="sound-toggle"
+        class="hud-btn"
+        aria-label="Bật hoặc tắt âm thanh"
+        title="Bật / Tắt âm thanh"
+      >
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span class="hud-btn-label" id="sound-label">Âm thanh</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="experience" class="stage">
+    <!-- =========================================================
+         SCENE 1: INTRO & LIVE COUNTDOWN TO 00:00:00
+    ========================================================== -->
+    <section id="scene-intro" class="scene scene--active" aria-label="Đếm ngược Giao Thừa">
+      <div class="scene-bg scene-bg--intro" aria-hidden="true">
+        <img src="assets/images/scene-intro.jpg" alt="" decoding="async" class="scene-bg-img ken-burns-slow" />
+        <div class="scene-vignette scene-vignette--intro"></div>
+      </div>
+
+      <div class="intro-content">
+        <div class="eyebrow-pill animate-rise">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="countdown-status-text">Đang đếm ngược đến 00:00 đêm nay</span>
+        </div>
+
+        <h1 class="intro-title animate-rise delay-1">
+          Chờ Đón Khoảnh Khắc <span class="gold-shimmer">Giao Thừa</span>
+        </h1>
+
+        <p class="intro-subtitle animate-rise delay-2">
+          Khi kim đồng hồ chạm mốc 00:00, bầu trời sẽ bừng sáng cùng những lời chúc đẹp nhất cho năm mới <strong id="target-year-inline">2027</strong>.
+        </p>
+
+        <!-- Countdown Clock -->
+        <div class="countdown-grid animate-rise delay-3" role="timer" aria-live="polite" aria-label="Đồng hồ đếm ngược đến 0 giờ 00 phút">
+          <div class="time-card">
+            <div class="time-digits" id="cd-hours">00</div>
+            <div class="time-label">Giờ</div>
+          </div>
+          <div class="time-colon" aria-hidden="true">:</div>
+          <div class="time-card">
+            <div class="time-digits" id="cd-minutes">00</div>
+            <div class="time-label">Phút</div>
+          </div>
+          <div class="time-colon" aria-hidden="true">:</div>
+          <div class="time-card time-card--seconds">
+            <div class="time-digits" id="cd-seconds">00</div>
+            <div class="time-label">Giây</div>
+          </div>
+        </div>
+
+        <div class="target-date-line animate-rise delay-3" id="target-date-display">
+          Mốc thời gian: 00:00:00 — 01/01/2027
+        </div>
+
+        <!-- Action Button -->
+        <div class="intro-actions animate-rise delay-4">
+          <button type="button" id="btn-start-now" class="btn-primary">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3"></polygon>
+            </svg>
+            <span>Bắt đầu ngay</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Final 5-second dramatic countdown overlay -->
+      <div id="final-countdown-overlay" class="final-countdown-overlay" aria-hidden="true">
+        <div class="final-countdown-number" id="final-countdown-number">5</div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 2: MIDNIGHT CELEBRATION OVERTURE
+    ========================================================== -->
+    <section id="scene-midnight" class="scene" aria-label="Chúc Mừng Năm Mới">
+      <div class="scene-bg" aria-hidden="true">
+        <img src="assets/images/scene-intro.jpg" alt="" decoding="async" class="scene-bg-img scene-bg-img--midnight" />
+        <div class="scene-vignette scene-vignette--midnight"></div>
+      </div>
+
+      <div class="midnight-content">
+        <div class="midnight-crest">
+          <div class="crest-ring" aria-hidden="true"></div>
+          <span class="midnight-kicker">✦ KHOẢNH KHẮC GIAO THỪA ✦</span>
+          <div class="midnight-year" id="midnight-year-text">2027</div>
+          <h2 class="midnight-title">Chúc Mừng Năm Mới</h2>
+          <p class="midnight-desc">
+            Khép lại những bộn bề của năm cũ, mở ra một hành trình mới rực rỡ, dịu dàng và ngập tràn hy vọng.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 3: LIFE ASPECTS WISHES JOURNEY (FULL-SCREEN CINEMATIC)
+    ========================================================== -->
+    <section id="scene-wishes" class="scene" aria-label="Những lời chúc năm mới">
+      <!-- Full-bleed sharp Backdrop Layer Stack (crossfade between aspects) -->
+      <div class="wishes-backdrop-stack" id="wishes-backdrop-stack" aria-hidden="true"></div>
+      <div class="scene-vignette scene-vignette--wishes" aria-hidden="true"></div>
+
+      <div class="wish-cinematic-stage">
+        <div class="wish-content" id="wish-content">
+          <div class="wish-icon-wrap" aria-hidden="true">
+            <div class="sound-ring sound-ring--echo"></div>
+            <div class="sound-ring sound-ring--2"></div>
+            <div class="sound-ring sound-ring--1"></div>
+            <div class="sound-eq-ring">
+              <span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span>
+              <span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span>
+              <span style="--i:6"></span><span style="--i:7"></span><span style="--i:8"></span>
+              <span style="--i:9"></span><span style="--i:10"></span><span style="--i:11"></span>
+            </div>
+            <div class="wish-icon-orb" id="wish-icon-orb">
+              <!-- Animated thematic SVG injected per aspect -->
+            </div>
+          </div>
+
+          <div class="wish-badge" id="wish-badge">Sức Khỏe &amp; Bình An</div>
+          <h2 class="wish-title" id="wish-title">Thân Tâm An Lạc, Năng Lượng Dồi Dào</h2>
+          <p class="wish-body" id="wish-body"></p>
+          <blockquote class="wish-quote" id="wish-quote"></blockquote>
+        </div>
+      </div>
+
+      <!-- Minimal Auto-Advance Cinema Timeline -->
+      <div class="cinema-timeline" aria-label="Tiến độ các cảnh lời chúc">
+        <div class="cinema-progress" id="cinema-progress"></div>
+        <div class="cinema-caption">
+          <span id="wish-chapter-tag">01 / 04 • Sức Khỏe &amp; Bình An</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 4: FINALE — TWO PEOPLE HOLDING HANDS UNDER FIREWORKS
+    ========================================================== -->
+    <section id="scene-finale" class="scene" aria-label="Lời chúc cuối năm mới - Cùng nhau đi qua năm tháng">
+      <div class="scene-bg" aria-hidden="true">
+        <img src="assets/images/scene-finale.jpg" alt="Hai người nắm tay nhau ngắm pháo hoa năm mới" decoding="async" class="scene-bg-img ken-burns-finale" />
+        <div class="scene-vignette scene-vignette--finale"></div>
+      </div>
+
+      <div class="finale-layout">
+        <article class="finale-card">
+          <div class="finale-emblem" aria-hidden="true">
+            <div class="sound-ring sound-ring--echo sound-ring--rose"></div>
+            <div class="sound-ring sound-ring--2 sound-ring--rose"></div>
+            <div class="sound-ring sound-ring--1 sound-ring--rose"></div>
+            <svg viewBox="0 0 64 64" fill="none" class="finale-heart-svg">
+              <defs>
+                <linearGradient id="finaleGoldGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFE6A7" />
+                  <stop offset="50%" stop-color="#F6B868" />
+                  <stop offset="100%" stop-color="#F28FB0" />
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="28" fill="rgba(245, 163, 190, 0.08)" stroke="url(#finaleGoldGrad)" stroke-width="1.2" opacity="0.65" />
+              <!-- Gently drifting mini hearts -->
+              <path class="finale-mini-heart finale-mini-heart--a" d="M21 20 C21 20 17.5 17.8 17.5 15.6 C17.5 14.5 18.4 13.7 19.4 13.7 C20.1 13.7 20.7 14.1 21 14.7 C21.3 14.1 21.9 13.7 22.6 13.7 C23.6 13.7 24.5 14.5 24.5 15.6 C24.5 17.8 21 20 21 20 Z" fill="#ffd99a" />
+              <path class="finale-mini-heart finale-mini-heart--b" d="M44 21 C44 21 41 19.2 41 17.3 C41 16.4 41.8 15.7 42.6 15.7 C43.2 15.7 43.7 16 44 16.5 C44.3 16 44.8 15.7 45.4 15.7 C46.2 15.7 47 16.4 47 17.3 C47 19.2 44 21 44 21 Z" fill="#f5a3be" />
+              <!-- Main gently beating heart -->
+              <g class="anim-heart-beat" style="transform-origin: 32px 32px">
+                <path
+                  d="M32 47.5C32 47.5 16.5 37.8 16.5 26.2C16.5 21.1 20.5 17 25.4 17C28.4 17 31 18.6 32 21C33 18.6 35.6 17 38.6 17C43.5 17 47.5 21.1 47.5 26.2C47.5 37.8 32 47.5 32 47.5Z"
+                  stroke="url(#finaleGoldGrad)"
+                  stroke-width="2.1"
+                  fill="rgba(246, 184, 104, 0.2)"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M25.5 30.5C27.8 32.8 30.5 33.2 32 31.8C33.5 33.2 36.2 32.8 38.5 30.5"
+                  stroke="#FFE6A7"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </g>
+            </svg>
+          </div>
+
+          <div class="finale-eyebrow">Nguyện Ước Cuối Cùng Cho Năm Mới</div>
+
+          <h2 class="finale-title">
+            Tìm Được Một Bàn Tay <span class="gold-shimmer">Cùng Đi Qua Năm Tháng</span>
+          </h2>
+
+          <div class="finale-prose">
+            <p>
+              Bước sang năm mới, chúc cho mỗi chúng ta — dù đang đi giữa những ngày nắng rực rỡ hay những chiều gió lặng — đều sẽ tìm thấy cho riêng mình một người đủ dịu dàng để lắng nghe, đủ chân thành để ở lại, và nguyện nắm tay mình đi qua trọn vẹn những năm tháng tươi đẹp nhất của cuộc đời.
+            </p>
+            <p>
+              Và nếu người thương ấy đã ở ngay bên cạnh bạn lúc này, mong hai bạn hãy siết chặt bàn tay nhau thêm một chút nữa — để qua bao mùa pháo hoa về sau, vẫn luôn có nhau dưới cùng một bầu trời bình yên.
+            </p>
+          </div>
+
+          <div class="finale-signature" id="finale-signature">
+            ✦ Chúc Mừng Năm Mới 2027 • Trọn Vẹn Yêu Thương ✦
+          </div>
+
+          <button type="button" id="btn-watch-fireworks" class="btn-primary finale-watch-btn">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>Xem pháo hoa</span>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 5: FULL-SCREEN NIGHT SKY GRAND FIREWORKS SHOW
+    ========================================================== -->
+    <section id="scene-fireworks-show" class="scene" aria-label="Màn trình diễn pháo hoa đêm giao thừa">
+      <div class="fireworks-night-sky" aria-hidden="true">
+        <div class="fw-horizon-glow"></div>
+        <!-- Subtle distant mountain silhouette for cinematic sky scale -->
+        <svg class="fw-horizon-silhouette" viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 160 L0 112 L115 84 L230 104 L360 66 L510 98 L655 72 L810 108 L955 76 L1115 96 L1275 62 L1385 90 L1440 78 L1440 160 Z" fill="#040713" opacity="0.72" />
+          <path d="M0 160 L0 132 L180 108 L340 126 L530 102 L720 128 L910 104 L1120 124 L1310 100 L1440 118 L1440 160 Z" fill="#02040b" />
+        </svg>
+      </div>
+
+      <div id="fw-show-banner" class="fw-show-banner" aria-live="polite">
+        <span class="fw-show-title">✦ Happy New Year <strong id="fw-show-year">2027</strong> ✦</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       SCULPTURAL LUMINOUS YEAR WINGS (20 BÊN TRÁI • 26 → 27 BÊN PHẢI)
+  ========================================================== -->
+  <div id="year-wings-layer" class="year-wings-layer" aria-hidden="true">
+    <!-- Left Year Wing: 20 -->
+    <div id="year-wing-left" class="year-wing year-wing--left is-hidden">
+      <div class="side-banner side-banner--left" role="presentation">
+        <span class="ribbon-tail ribbon-tail--left" aria-hidden="true"></span>
+        <div class="banner-cloth">
+          <div class="banner-sheen" aria-hidden="true"></div>
+          <span class="banner-corner banner-corner--tl">✦</span>
+          <span class="banner-corner banner-corner--tr">✦</span>
+          <span id="year-banner-left" class="banner-text">✦ KHÉP LẠI NĂM CŨ ✦</span>
+          <span class="banner-corner banner-corner--bl">✦</span>
+          <span class="banner-corner banner-corner--br">✦</span>
+        </div>
+        <span class="ribbon-tail ribbon-tail--right" aria-hidden="true"></span>
+      </div>
+
+      <div class="year-numeral-wrap year-numeral-wrap--left" role="presentation" title="Bấm để bắn pháo hoa chúc mừng">
+        <div class="year-halo-orb" aria-hidden="true"></div>
+        <span class="year-star year-star--a" aria-hidden="true">✦</span>
+        <span class="year-star year-star--b" aria-hidden="true">✧</span>
+        <span class="year-star year-star--c" aria-hidden="true">✦</span>
+
+        <!-- Ornament: Crimson & Gold Satin Bow perched on top-left of 20 -->
+        <svg class="year-ornament year-ornament--bow" viewBox="0 0 84 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="bowRedA" x1="0" y1="0" x2="84" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff4d54" />
+              <stop offset="55%" stop-color="#c91220" />
+              <stop offset="100%" stop-color="#870812" />
+            </linearGradient>
+            <linearGradient id="bowGoldA" x1="10" y1="6" x2="74" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff4c8" />
+              <stop offset="50%" stop-color="#f7c865" />
+              <stop offset="100%" stop-color="#c9882b" />
+            </linearGradient>
+          </defs>
+          <!-- Flowing ribbon tails -->
+          <path d="M38 34 C31 46 24 55 15 62 L23 59 L27 65 C34 57 40 46 43 35 Z" fill="url(#bowRedA)" stroke="url(#bowGoldA)" stroke-width="1.3" stroke-linejoin="round" />
+          <path d="M46 34 C53 46 60 55 69 62 L61 59 L57 65 C50 57 44 46 41 35 Z" fill="url(#bowRedA)" stroke="url(#bowGoldA)" stroke-width="1.3" stroke-linejoin="round" />
+          <!-- Left & Right satin loops -->
+          <path d="M41 29 C29 10 8 11 9 27 C10 40 27 40 41 32 Z" fill="url(#bowRedA)" stroke="url(#bowGoldA)" stroke-width="1.5" />
+          <path d="M43 29 C55 10 76 11 75 27 C74 40 57 40 43 32 Z" fill="url(#bowRedA)" stroke="url(#bowGoldA)" stroke-width="1.5" />
+          <!-- Inner silk folds -->
+          <path d="M36 28 C26 19 16 20 17 27 C18 33 27 33 36 30" stroke="#ffd88c" stroke-width="1" stroke-linecap="round" opacity="0.7" />
+          <path d="M48 28 C58 19 68 20 67 27 C66 33 57 33 48 30" stroke="#ffd88c" stroke-width="1" stroke-linecap="round" opacity="0.7" />
+          <!-- Center knot with gold gem -->
+          <rect x="35.5" y="23.5" width="13" height="13" rx="4.5" fill="url(#bowRedA)" stroke="url(#bowGoldA)" stroke-width="1.6" />
+          <circle cx="42" cy="30" r="2.8" fill="url(#bowGoldA)" />
+        </svg>
+
+        <!-- Ornament: Wrapped New Year Gift Box tucked at bottom-right of 20 -->
+        <svg class="year-ornament year-ornament--gift" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="giftBoxRed" x1="8" y1="22" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f0323c" />
+              <stop offset="55%" stop-color="#bd101f" />
+              <stop offset="100%" stop-color="#7d0712" />
+            </linearGradient>
+            <linearGradient id="giftGold" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff6d1" />
+              <stop offset="50%" stop-color="#f6c462" />
+              <stop offset="100%" stop-color="#c48126" />
+            </linearGradient>
+          </defs>
+          <!-- Box body -->
+          <rect x="11" y="27" width="42" height="30" rx="5" fill="url(#giftBoxRed)" stroke="url(#giftGold)" stroke-width="1.5" />
+          <!-- Box lid -->
+          <rect x="8" y="20" width="48" height="10" rx="3.5" fill="url(#giftBoxRed)" stroke="url(#giftGold)" stroke-width="1.5" />
+          <!-- Vertical & horizontal gold satin ribbons -->
+          <rect x="28" y="20" width="8" height="37" fill="url(#giftGold)" />
+          <rect x="11" y="39" width="42" height="5.5" fill="url(#giftGold)" opacity="0.92" />
+          <!-- Ribbon bow on lid -->
+          <path d="M32 20 C25 10 15 11 17 18 C18 22 26 22 32 20 Z" fill="url(#giftGold)" stroke="#fff3c4" stroke-width="1" />
+          <path d="M32 20 C39 10 49 11 47 18 C46 22 38 22 32 20 Z" fill="url(#giftGold)" stroke="#fff3c4" stroke-width="1" />
+          <circle cx="32" cy="19.5" r="3" fill="#fff7d6" />
+        </svg>
+
+        <div id="year-digits-left" class="year-digits">20</div>
+      </div>
+    </div>
+
+    <!-- Right Year Wing: 26 → 27 -->
+    <div id="year-wing-right" class="year-wing year-wing--right is-hidden">
+      <div class="side-banner side-banner--right" role="presentation">
+        <span class="ribbon-tail ribbon-tail--left" aria-hidden="true"></span>
+        <div class="banner-cloth">
+          <div class="banner-sheen" aria-hidden="true"></div>
+          <span class="banner-corner banner-corner--tl">✦</span>
+          <span class="banner-corner banner-corner--tr">✦</span>
+          <span id="year-banner-right" class="banner-text">★ CHÀO NĂM MỚI 2027 ★</span>
+          <span class="banner-corner banner-corner--bl">✦</span>
+          <span class="banner-corner banner-corner--br">✦</span>
+        </div>
+        <span class="ribbon-tail ribbon-tail--right" aria-hidden="true"></span>
+      </div>
+
+      <div class="year-numeral-wrap year-numeral-wrap--right" role="presentation" title="Bấm để bắn pháo hoa chúc mừng">
+        <div class="year-halo-orb" aria-hidden="true"></div>
+        <span class="year-star year-star--a" aria-hidden="true">✦</span>
+        <span class="year-star year-star--b" aria-hidden="true">✧</span>
+        <span class="year-star year-star--c" aria-hidden="true">✦</span>
+
+        <!-- Ornament: Champagne-Gold & Rose Blossom Spray arching over top-right of 27 -->
+        <svg class="year-ornament year-ornament--blossom" viewBox="0 0 92 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="petalRose" x1="16" y1="8" x2="78" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffe7ef" />
+              <stop offset="55%" stop-color="#f7a2be" />
+              <stop offset="100%" stop-color="#d8688c" />
+            </linearGradient>
+            <linearGradient id="sprigGold" x1="6" y1="12" x2="84" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff5cf" />
+              <stop offset="55%" stop-color="#f6c462" />
+              <stop offset="100%" stop-color="#c9872a" />
+            </linearGradient>
+          </defs>
+          <!-- Delicate curved golden twig -->
+          <path d="M12 22 C36 16 60 28 74 62" stroke="url(#sprigGold)" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M40 24 C54 16 68 18 78 24" stroke="url(#sprigGold)" stroke-width="1.6" stroke-linecap="round" />
+          <!-- Golden decorative leaves -->
+          <ellipse cx="26" cy="18" rx="6.5" ry="3" transform="rotate(-18 26 18)" fill="url(#sprigGold)" opacity="0.88" />
+          <ellipse cx="70" cy="48" rx="6" ry="2.8" transform="rotate(62 70 48)" fill="url(#sprigGold)" opacity="0.85" />
+          <!-- Large 5-petal luminous rose-gold blossom -->
+          <g transform="translate(52 28)">
+            <ellipse cx="0" cy="-10" rx="5.6" ry="8.5" fill="url(#petalRose)" stroke="#fff2f6" stroke-width="0.9" />
+            <ellipse cx="9.5" cy="-3.2" rx="5.6" ry="8.5" transform="rotate(72 9.5 -3.2)" fill="url(#petalRose)" stroke="#fff2f6" stroke-width="0.9" />
+            <ellipse cx="5.9" cy="8.2" rx="5.6" ry="8.5" transform="rotate(144 5.9 8.2)" fill="url(#petalRose)" stroke="#fff2f6" stroke-width="0.9" />
+            <ellipse cx="-5.9" cy="8.2" rx="5.6" ry="8.5" transform="rotate(216 -5.9 8.2)" fill="url(#petalRose)" stroke="#fff2f6" stroke-width="0.9" />
+            <ellipse cx="-9.5" cy="-3.2" rx="5.6" ry="8.5" transform="rotate(288 -9.5 -3.2)" fill="url(#petalRose)" stroke="#fff2f6" stroke-width="0.9" />
+            <circle cx="0" cy="0" r="4.4" fill="url(#sprigGold)" />
+          </g>
+          <!-- Smaller companion champagne blossom -->
+          <g transform="translate(72 44) scale(0.62)">
+            <ellipse cx="0" cy="-10" rx="5.8" ry="8.5" fill="#fff1c4" stroke="#f7c865" stroke-width="1" />
+            <ellipse cx="9.5" cy="-3.2" rx="5.8" ry="8.5" transform="rotate(72 9.5 -3.2)" fill="#fff1c4" stroke="#f7c865" stroke-width="1" />
+            <ellipse cx="5.9" cy="8.2" rx="5.8" ry="8.5" transform="rotate(144 5.9 8.2)" fill="#fff1c4" stroke="#f7c865" stroke-width="1" />
+            <ellipse cx="-5.9" cy="8.2" rx="5.8" ry="8.5" transform="rotate(216 -5.9 8.2)" fill="#fff1c4" stroke="#f7c865" stroke-width="1" />
+            <ellipse cx="-9.5" cy="-3.2" rx="5.8" ry="8.5" transform="rotate(288 -9.5 -3.2)" fill="#fff1c4" stroke="#f7c865" stroke-width="1" />
+            <circle cx="0" cy="0" r="4.2" fill="#e6537b" />
+          </g>
+          <!-- Golden festive berries -->
+          <circle cx="34" cy="30" r="2.6" fill="#ffe79e" />
+          <circle cx="65" cy="18" r="2.2" fill="#ffe79e" />
+        </svg>
+
+        <!-- Ornament: Miniature Champagne-Gold & Crimson Party Gift Charm at bottom-left of 27 -->
+        <svg class="year-ornament year-ornament--charm" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="charmGold" x1="8" y1="8" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff8d9" />
+              <stop offset="50%" stop-color="#f7c865" />
+              <stop offset="100%" stop-color="#c48126" />
+            </linearGradient>
+            <linearGradient id="charmRed" x1="12" y1="22" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f54257" />
+              <stop offset="100%" stop-color="#9e0c1f" />
+            </linearGradient>
+          </defs>
+          <!-- Sparkling Bauble / New Year Ornament Sphere -->
+          <rect x="26" y="10" width="8" height="6" rx="2" fill="url(#charmGold)" />
+          <circle cx="30" cy="7.5" r="3" stroke="url(#charmGold)" stroke-width="1.6" />
+          <circle cx="30" cy="34" r="19" fill="url(#charmRed)" stroke="url(#charmGold)" stroke-width="1.8" />
+          <!-- Ornamental star wave band -->
+          <path d="M12.5 34 Q21 28 30 34 T47.5 34" stroke="url(#charmGold)" stroke-width="2" fill="none" />
+          <path d="M30 22 L32 27.5 L37.5 29 L32 30.5 L30 36 L28 30.5 L22.5 29 L28 27.5 Z" fill="#fff6d4" opacity="0.92" />
+          <!-- Glossy specular highlight -->
+          <ellipse cx="22" cy="25" rx="4.5" ry="2.2" transform="rotate(-32 22 25)" fill="#ffffff" opacity="0.34" />
+        </svg>
+
+        <div id="year-digits-right" class="year-digits year-digits--prev">26</div>
+      </div>
+    </div>
+
+    <!-- Interactive Click Pop-up Cheers Layer -->
+    <div id="fx-burst-layer" class="fx-burst-layer"></div>
+  </div>
+
+  <!-- Subtle Side Navigation Arrows (Back / Next Wishes) -->
+  <button
+    type="button"
+    id="btn-wish-prev"
+    class="side-nav-arrow side-nav-arrow--left"
+    aria-label="Quay lại lời chúc trước"
+    title="Lời chúc trước"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    id="btn-wish-next"
+    class="side-nav-arrow side-nav-arrow--right"
+    aria-label="Chuyển sang lời chúc tiếp theo"
+    title="Lời chúc tiếp theo"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       GRAND ROYAL RED VELVET THEATER CURTAIN (VÉN CONG TỪ DƯỚI SANG 2 BÊN)
+  ========================================================== -->
+  <div id="curtain-transition" class="curtain-transition" aria-hidden="true">
+    <svg
+      id="curtain-svg"
+      class="curtain-svg"
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <!-- Plush royal crimson velvet base gradients -->
+        <linearGradient id="velvetLeftBase" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4e040e" />
+          <stop offset="38%" stop-color="#8f0b1c" />
+          <stop offset="76%" stop-color="#a80f23" />
+          <stop offset="100%" stop-color="#5c0510" />
+        </linearGradient>
+        <linearGradient id="velvetRightBase" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4e040e" />
+          <stop offset="38%" stop-color="#8f0b1c" />
+          <stop offset="76%" stop-color="#a80f23" />
+          <stop offset="100%" stop-color="#5c0510" />
+        </linearGradient>
+        <!-- Velvet drape vertical vignette for rich stage spotlight depth -->
+        <linearGradient id="velvetSpotlight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#1a0104" stop-opacity="0.62" />
+          <stop offset="28%" stop-color="#ff6e7f" stop-opacity="0.08" />
+          <stop offset="68%" stop-color="#000000" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#1a0104" stop-opacity="0.72" />
+        </linearGradient>
+        <!-- Embroidered bullion champagne-gold curtain trim -->
+        <linearGradient id="curtainGoldTrim" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#c98d2e" />
+          <stop offset="28%" stop-color="#fff0b8" />
+          <stop offset="52%" stop-color="#f5c25c" />
+          <stop offset="78%" stop-color="#fff0b8" />
+          <stop offset="100%" stop-color="#b8781d" />
+        </linearGradient>
+        <!-- Top scalloped valance crimson gradient -->
+        <linearGradient id="valanceRed" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#3e020a" />
+          <stop offset="55%" stop-color="#8b091a" />
+          <stop offset="100%" stop-color="#5b0510" />
+        </linearGradient>
+        <filter id="curtainDropShadow" x="-15%" y="-5%" width="130%" height="115%">
+          <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#000000" flood-opacity="0.72" />
+        </filter>
+      </defs>
+
+      <!-- Left Velvet Curtain Group -->
+      <g id="curtain-left-group" filter="url(#curtainDropShadow)">
+        <path id="curtain-left-body" fill="url(#velvetLeftBase)" d="M0,0 L0,0 L0,1000 L0,1000 Z" />
+        <g id="curtain-left-folds"></g>
+        <path id="curtain-left-shade" fill="url(#velvetSpotlight)" d="M0,0 L0,0 L0,1000 L0,1000 Z" />
+        <path id="curtain-left-trim-outer" fill="none" stroke="url(#curtainGoldTrim)" stroke-width="7" stroke-linecap="round" d="" />
+        <path id="curtain-left-trim-inner" fill="none" stroke="#fff3c4" stroke-width="2" stroke-dasharray="6 7" opacity="0.82" d="" />
+      </g>
+
+      <!-- Right Velvet Curtain Group -->
+      <g id="curtain-right-group" filter="url(#curtainDropShadow)">
+        <path id="curtain-right-body" fill="url(#velvetRightBase)" d="M1000,0 L1000,0 L1000,1000 L1000,1000 Z" />
+        <g id="curtain-right-folds"></g>
+        <path id="curtain-right-shade" fill="url(#velvetSpotlight)" d="M1000,0 L1000,0 L1000,1000 L1000,1000 Z" />
+        <path id="curtain-right-trim-outer" fill="none" stroke="url(#curtainGoldTrim)" stroke-width="7" stroke-linecap="round" d="" />
+        <path id="curtain-right-trim-inner" fill="none" stroke="#fff3c4" stroke-width="2" stroke-dasharray="6 7" opacity="0.82" d="" />
+      </g>
+
+      <!-- Grand Top Scalloped Velvet Valance (Diềm rèm đỏ viền vàng trên đỉnh sân khấu) -->
+      <g id="curtain-valance" filter="url(#curtainDropShadow)" transform="translate(0, -140)">
+        <path
+          fill="url(#valanceRed)"
+          d="M-10,-10 L1010,-10 L1010,72 Q916,122 833,72 Q750,122 666,72 Q583,122 500,72 Q416,122 333,72 Q250,122 166,72 Q83,122 -10,72 Z"
+        />
+        <path
+          fill="none"
+          stroke="url(#curtainGoldTrim)"
+          stroke-width="5"
+          d="M-10,72 Q83,122 166,72 Q250,122 333,72 Q416,122 500,72 Q583,122 666,72 Q750,122 833,72 Q916,122 1010,72"
+        />
+      </g>
+    </svg>
+
+    <div class="curtain-seam"></div>
+    <div class="curtain-intertitle">
+      <span class="curtain-kicker" id="curtain-year-kicker">✦ 2027 ✦</span>
+      <p class="curtain-heading">Gửi Tặng Bạn Những Lời Chúc Đầu Năm</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
